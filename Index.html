@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<!-- ★★★ FILE NÀY LÀ "Index" (loại HTML) — paste vào file tên "Index" trong Apps Script. ★★★ -->
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <style>
+    :root{--bg:#eef2f7;--panel:#fff;--ink:#1a2332;--mut:#6b7280;--line:#e5e9ef;--brand:#0061A0;--brand2:#00497a;--brand-soft:#e6f1f9;--ok:#1f8a3b;--warn:#b45309;--bad:#b91c1c;--chip:#eef2f7;--radius:14px;--shadow:0 1px 2px rgba(16,24,40,.04),0 1px 4px rgba(16,24,40,.06)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
+    #app{display:flex;min-height:100vh}
+    nav{width:238px;background:linear-gradient(195deg,var(--brand),var(--brand2) 85%);color:#fff;flex-shrink:0;padding:22px 0;display:flex;flex-direction:column;box-shadow:2px 0 14px rgba(0,0,0,.08);position:relative;z-index:1}
+    nav .logo{padding:0 22px 18px;font-weight:700;font-size:14px;line-height:1.45;border-bottom:1px solid rgba(255,255,255,.18);margin-bottom:12px;letter-spacing:.01em}
+    nav button{all:unset;cursor:pointer;padding:11px 22px;color:#dce7f5;font-size:13.5px;display:flex;gap:9px;align-items:center;border-radius:0 24px 24px 0;margin-right:12px;transition:background .15s,color .15s}
+    nav button.active{background:#fff;color:var(--brand2);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+    nav button:hover{background:rgba(255,255,255,.14);color:#fff}
+    nav button.active:hover{background:#fff;color:var(--brand2)}
+    main{flex:1;padding:28px 32px;overflow:auto}
+    h1{font-size:20px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+    .sub{color:var(--mut);margin:0 0 20px;font-size:13px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);transition:transform .12s ease,box-shadow .12s ease}
+    .card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,24,40,.09)}
+    .card span{color:var(--mut);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+    .card b{display:block;font-size:27px;margin-top:7px;font-weight:700;letter-spacing:-.01em}
+    .card.bad b{color:var(--bad)} .card.ok b{color:var(--ok)} .card.warn b{color:var(--warn)}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:19px 21px;margin-bottom:20px;box-shadow:var(--shadow)}
+    .panel h3{margin:0 0 13px;font-size:14.5px;font-weight:700;color:var(--ink)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+    th{color:var(--mut);font-weight:700;font-size:10.8px;text-transform:uppercase;letter-spacing:.05em;background:#fafbfd}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr:hover{background:#fafcfe}
+    .chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--chip);color:#374151}
+    .chip.ok{background:#e7f7ec;color:var(--ok)} .chip.warn{background:#fdf1e0;color:var(--warn)} .chip.bad{background:#fbe7e7;color:var(--bad)}
+    .chip.info{background:#e6f1f9;color:var(--brand)}
+.pbar{display:inline-block;width:70px;height:7px;background:#e5e9ef;border-radius:9px;overflow:hidden;vertical-align:middle;margin-right:6px}
+.pbar i{display:block;height:100%;background:var(--ok)}
+.rqfilter{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.rqfilter input,.rqfilter select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.rqfilter input{flex:1;min-width:200px}
+    .ctl{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+    input,select,textarea{font:inherit;padding:8px 11px;border:1.5px solid var(--line);border-radius:9px;background:#fff;transition:border-color .15s,box-shadow .15s;color:var(--ink)}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+    button.btn{font:inherit;padding:8px 17px;border-radius:9px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;font-weight:600;transition:background .15s,transform .05s,box-shadow .15s}
+    button.btn:hover{background:var(--brand2);box-shadow:0 2px 8px rgba(0,97,160,.25)}
+    button.btn:active{transform:scale(.97)}
+    button.btn.ghost{background:#fff;color:var(--brand)}
+    button.btn.ghost:hover{background:var(--brand-soft);box-shadow:none}
+    button.btn.sm{padding:5px 12px;font-size:12px;border-radius:7px}
+    .state{color:var(--mut);padding:36px;text-align:center;font-size:13px}
+    .toast{position:fixed;bottom:20px;right:20px;background:#1a2332;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;z-index:50;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:40}
+    .modal-bg.show{display:flex}
+    .modal{background:#fff;border-radius:16px;padding:24px;width:430px;max-width:92vw;max-height:88vh;overflow:auto;box-shadow:0 24px 64px rgba(0,0,0,.28)}
+    .modal h3{margin-top:0;font-size:16px}
+    .modal-xw{position:sticky;top:20px;height:0;z-index:5}
+    .modal-x{position:absolute;right:-10px;top:-16px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--mut);font-size:16px;line-height:1;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(15,23,42,.15)}
+    .modal-x:hover{background:var(--brand-soft);color:var(--brand)}
+    .frow{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+    .frow label{font-size:12px;color:var(--mut);font-weight:600}
+    .err{color:var(--bad);font-size:12.5px;margin-top:6px}
+
+
+    /* ---- Trang "Gửi yêu cầu" — giao diện hiện đại ---- */
+    .req-wrap{max-width:660px;margin:0 auto}
+    .req-hero{background:linear-gradient(135deg,var(--brand),var(--brand2));border-radius:18px;padding:28px 30px;color:#fff;margin-bottom:22px;box-shadow:0 10px 28px rgba(0,97,160,.22)}
+    .req-hero h1{color:#fff;font-size:22px;margin:0 0 7px}
+    .req-hero p{color:rgba(255,255,255,.88);margin:0;font-size:13px;max-width:480px;line-height:1.5}
+    .req-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 30px;box-shadow:0 2px 6px rgba(16,24,40,.05)}
+    .req-section-label{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--brand);margin:24px 0 13px}
+    .req-section-label:first-child{margin-top:0}
+    .req-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .req-grid .full{grid-column:1/-1}
+    @media(max-width:620px){.req-grid{grid-template-columns:1fr}}
+    .rfield{display:flex;flex-direction:column;gap:6px}
+    .rfield label{font-size:12.5px;color:var(--ink);font-weight:600}
+    .rfield label .opt{color:var(--mut);font-weight:400}
+    .rfield input,.rfield select,.rfield textarea{padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fbfcfd;transition:border-color .15s,box-shadow .15s}
+    .rfield input:focus,.rfield select:focus,.rfield textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft);background:#fff}
+    .rfield textarea{resize:vertical;min-height:72px}
+    .dropzone{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer;background:#fbfcfd;transition:border-color .15s,background .15s}
+    .dropzone:hover,.dropzone.drag{border-color:var(--brand);background:var(--brand-soft)}
+    .dropzone .dz-icon{font-size:27px;line-height:1}
+    .dropzone .dz-title{font-size:13px;font-weight:600;margin-top:7px}
+    .dropzone .dz-sub{font-size:11.5px;color:var(--mut);margin-top:3px}
+    .file-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .file-chip{display:flex;align-items:center;gap:8px;background:var(--brand-soft);color:var(--brand2);border:1px solid #cfe3f2;border-radius:999px;padding:6px 8px 6px 12px;font-size:12px;max-width:100%}
+    .file-chip .fc-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+    .file-chip .fc-status{font-size:10.5px;color:var(--mut)}
+    .file-chip .fc-remove{all:unset;cursor:pointer;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:#9aa7b5;font-size:11px;flex-shrink:0}
+    .file-chip .fc-remove:hover{background:var(--bad)}
+    .file-chip.err{background:#fbe7e7;color:var(--bad);border-color:#f3c9c9}
+    .or-sep{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:11.5px;margin:12px 0}
+    .or-sep::before,.or-sep::after{content:'';flex:1;height:1px;background:var(--line)}
+    .req-submit{display:flex;align-items:center;gap:12px;margin-top:22px}
+    .req-submit .btn{padding:11px 24px;border-radius:11px;font-size:13.5px;font-weight:600}
+    .req-submit .btn[disabled]{opacity:.6;cursor:default}
+  </style>
+</head>
+<body>
+<div id="app">
+  <nav id="nav">
+    <div class="logo">DASHBOARD<br>Nhân sự & Điều phối công việc</div>
+  </nav>
+  <main id="main"><div class="state">Đang tải...</div></main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBody"></div></div>
+
+
+<script>window.APP_MODE = <?!= JSON.stringify(APP_MODE || '') ?>; window.APP_URL = <?!= JSON.stringify(APP_URL || '') ?>;</script>
+<script>
+var ME = null, PAGE = 'dashboard', DEPTS = [], USERS = [];
+// Khi bấm "Xử lý ngay" ở Tổng quan cho 1 yêu cầu cụ thể, lưu mã yêu cầu đó vào đây trước khi
+// chuyển sang trang "Yêu cầu công việc" — BoSungUI sẽ đọc biến này để tự mở đúng hành động
+// (Duyệt & giao nếu đang chờ, Tiến trình nếu đã xử lý) thay vì chỉ nhảy sang trang trống.
+var REQUESTS_AUTO_OPEN_ID = null;
+
+
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.className='toast show';setTimeout(function(){t.className='toast';},2600);}
+function closeModal(){document.getElementById('modalBg').className='modal-bg';}
+function openModal(html){document.getElementById('modalBody').innerHTML='<div class="modal-xw"><button type="button" class="modal-x" title="Đóng (Esc)" aria-label="Đóng" onclick="closeModal()">\u2715</button></div>'+html;document.getElementById('modalBg').className='modal-bg show';}
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+
+// ================= ĐĂNG NHẬP (tên tài khoản + mật khẩu) =================
+var TOKEN_KEY = 'sev_tok_v1', MEM_TOKEN = '';
+// Phiên đăng nhập lưu theo TRÌNH DUYỆT/hồ sơ Chrome: mở tab mới trong cùng Chrome vẫn giữ đăng nhập; đổi sang hồ sơ Chrome khác thì phải đăng nhập lại.
+function getToken(){ try{ return localStorage.getItem(TOKEN_KEY) || MEM_TOKEN; }catch(e){ return MEM_TOKEN; } }
+function setToken(t){ MEM_TOKEN = t || ''; try{ if(t) localStorage.setItem(TOKEN_KEY,t); else localStorage.removeItem(TOKEN_KEY); }catch(e){} }
+
+
+function run(fnName){
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function(resolve, reject){
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(function(err){
+      var msg = (err && err.message) || String(err);
+      if(msg.indexOf('AUTH_REQUIRED') >= 0){ setToken(''); showLogin(); }
+      reject(err);
+    }).api(getToken(), fnName, args);
+  });
+}
+
+
+function ensureLoginStyle(){
+  if(document.getElementById('loginStyle')) return;
+  var st = document.createElement('style'); st.id = 'loginStyle';
+  st.textContent = '#loginBg{position:fixed;inset:0;z-index:99999;background:linear-gradient(195deg,#0061A0,#00497a 85%);display:flex;align-items:center;justify-content:center;padding:16px}'+
+    '#loginBox{background:#fff;border-radius:16px;padding:28px 26px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.25)}'+
+    '#loginBox h2{margin:0 0 4px;font-size:19px;color:#00497a}#loginBox .lsub{color:#6b7280;font-size:12.5px;margin-bottom:16px}'+
+    '#loginBox input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d5dbe3;border-radius:9px;font:inherit;margin-bottom:10px}'+
+    '#loginBox button{width:100%;padding:11px;border:0;border-radius:9px;background:#0061A0;color:#fff;font:inherit;font-weight:600;cursor:pointer}'+
+    '#loginBox button:disabled{opacity:.6;cursor:wait}#loginErr{color:#b91c1c;font-size:12.5px;min-height:18px;margin-bottom:8px}';
+  document.head.appendChild(st);
+}
+function loginShell(inner){
+  ensureLoginStyle();
+  var bg = document.getElementById('loginBg');
+  if(!bg){ bg = document.createElement('div'); bg.id = 'loginBg'; document.body.appendChild(bg); }
+  bg.innerHTML = '<div id="loginBox">'+inner+'</div>';
+  return bg;
+}
+function hideLogin(){ var bg = document.getElementById('loginBg'); if(bg) bg.remove(); }
+var LOGIN_TMP_PW = '';
+
+
+function showLogin(msg){
+  loginShell('<h2>Đăng nhập</h2><div class="lsub">Hệ thống điều phối công việc — Phòng Marketing Simon</div>'+
+    '<input id="lg_user" placeholder="Tên đăng nhập" autocomplete="username" autocapitalize="none">'+
+    '<input id="lg_pass" type="password" placeholder="Mật khẩu" autocomplete="current-password">'+
+    '<div id="loginErr">'+esc(msg||'')+'</div><button id="lg_btn">Đăng nhập</button>');
+  var u = document.getElementById('lg_user'), p = document.getElementById('lg_pass'), b = document.getElementById('lg_btn'), er = document.getElementById('loginErr');
+  function go(){
+    if(!u.value.trim() || !p.value){ er.textContent = 'Vui lòng nhập tên đăng nhập và mật khẩu.'; return; }
+    b.disabled = true; b.textContent = 'Đang đăng nhập...'; er.textContent = '';
+    google.script.run.withSuccessHandler(function(res){
+      setToken(res.token);
+      if(res.must_change_password){ LOGIN_TMP_PW = p.value; showForceChangePw(); }
+      else { LOGIN_TMP_PW = ''; boot(); }
+    }).withFailureHandler(function(e){
+      b.disabled = false; b.textContent = 'Đăng nhập'; er.textContent = (e && e.message) || String(e);
+    }).authLogin(u.value.trim(), p.value);
+  }
+  b.onclick = go;
+  p.onkeydown = u.onkeydown = function(ev){ if(ev.key === 'Enter') go(); };
+  u.focus();
+}
+
+
+function showForceChangePw(){
+  loginShell('<h2>Đặt mật khẩu mới</h2><div class="lsub">Đây là lần đăng nhập đầu (hoặc mật khẩu vừa được đặt lại). Vui lòng đổi mật khẩu: tối thiểu 8 ký tự, gồm chữ và số.</div>'+
+    '<input id="np1" type="password" placeholder="Mật khẩu mới" autocomplete="new-password">'+
+    '<input id="np2" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">'+
+    '<div id="loginErr"></div><button id="np_btn">Lưu mật khẩu</button>');
+  var b = document.getElementById('np_btn'), er = document.getElementById('loginErr');
+  b.onclick = function(){
+    var a = document.getElementById('np1').value, c = document.getElementById('np2').value;
+    if(a !== c){ er.textContent = 'Hai lần nhập mật khẩu không khớp.'; return; }
+    b.disabled = true;
+    run('changeMyPassword', LOGIN_TMP_PW, a).then(function(){ LOGIN_TMP_PW = ''; toast('Đã đổi mật khẩu.'); boot(); })
+      .catch(function(e){ b.disabled = false; er.textContent = e.message || String(e); });
+  };
+}
+
+
+function showChangePwModal(){
+  openModal('<h3>Đổi mật khẩu</h3>'+
+    '<div class="frow"><label>Mật khẩu hiện tại</label><input id="cp0" type="password" autocomplete="current-password"></div>'+
+    '<div class="frow"><label>Mật khẩu mới (≥ 8 ký tự, gồm chữ và số)</label><input id="cp1" type="password" autocomplete="new-password"></div>'+
+    '<div class="frow"><label>Nhập lại mật khẩu mới</label><input id="cp2" type="password" autocomplete="new-password"></div>'+
+    '<div class="err" id="cp_err"></div>'+
+    '<div class="ctl" style="margin-top:10px"><button class="btn" id="cp_save">Lưu</button><button class="btn ghost" id="cp_cancel">Huỷ</button></div>');
+  document.getElementById('cp_cancel').onclick = closeModal;
+  document.getElementById('cp_save').onclick = function(){
+    var n1 = document.getElementById('cp1').value;
+    if(n1 !== document.getElementById('cp2').value){ document.getElementById('cp_err').textContent = 'Hai lần nhập mật khẩu mới không khớp.'; return; }
+    run('changeMyPassword', document.getElementById('cp0').value, n1)
+      .then(function(){ toast('Đã đổi mật khẩu.'); closeModal(); })
+      .catch(function(e){ document.getElementById('cp_err').textContent = e.message || String(e); });
+  };
+}
+
+
+function doLogout(){
+  run('authLogout').catch(function(){}).then(function(){ setToken(''); ME = null; showLogin(); });
+}
+
+
+// Dòng "Tên · Đổi mật khẩu · Đăng xuất" ngay dưới logo (khung .logo không bị buildNav xoá).
+function injectUserBar(){
+  var logo = document.querySelector('nav .logo'); if(!logo || !ME) return;
+  var bar = document.getElementById('userBar');
+  if(!bar){ bar = document.createElement('div'); bar.id = 'userBar'; bar.style.cssText = 'font-weight:400;font-size:11.5px;margin-top:8px;opacity:.95'; logo.appendChild(bar); }
+  bar.innerHTML = '👤 '+esc(ME.full_name)+'<br><a href="#" id="ub_pw" style="color:#fff">Đổi mật khẩu</a> · <a href="#" id="ub_out" style="color:#fff">Đăng xuất</a>';
+  document.getElementById('ub_pw').onclick = function(e){ e.preventDefault(); showChangePwModal(); };
+  document.getElementById('ub_out').onclick = function(e){ e.preventDefault(); doLogout(); };
+}
+
+
+// Hiện tên đăng nhập + mật khẩu tạm (chỉ hiện 1 lần cho Trưởng phòng chuyển lại cho người dùng).
+function showCredModal(title, res, fullName){
+  openModal('<h3>'+esc(title)+'</h3>'+
+    '<div style="margin-bottom:8px">Nhân sự: <b>'+esc(fullName||'')+'</b></div>'+
+    '<div class="panel" style="padding:10px 14px">Tên đăng nhập: <b>'+esc(res.username)+'</b><br>Mật khẩu tạm: <b style="font-size:16px;letter-spacing:.5px">'+esc(res.temp_password)+'</b></div>'+
+    '<p class="sub" style="margin-top:8px">Hãy gửi cho người dùng ngay — mật khẩu này sẽ không hiển thị lại. Họ sẽ phải đổi mật khẩu ở lần đăng nhập đầu.'+(res.mailed?' <b>Đã gửi kèm email.</b>':'')+'</p>'+
+    '<div class="ctl" style="margin-top:10px"><button class="btn" id="cred_close">Đã ghi lại</button></div>');
+  document.getElementById('cred_close').onclick = closeModal;
+}
+
+
+function boot(){
+  if(!getToken()){ showLogin(); return; }
+  run('getCurrentUserInfo').then(function(info){
+    if(!info.loggedIn){ setToken(''); showLogin(); return; }
+    ME = info;
+    if(ME.must_change_password){ showForceChangePw(); return; }
+    hideLogin();
+    PAGE = ME.role === 'nguoi_gui_yeu_cau' ? 'requests' : 'dashboard';
+    buildNav();
+    render();
+    injectUserBar();
+  }).catch(function(e){ if(String(e && e.message).indexOf('AUTH_REQUIRED') < 0) document.getElementById('main').innerHTML = '<div class="state">Lỗi tải: '+esc(e.message||e)+'</div>'; });
+}
+
+
+function buildNav(){
+  var nav = document.getElementById('nav');
+  var items = [];
+  if(ME.loggedIn){
+    items.push(['dashboard','📊 Tổng quan']);
+    items.push(['hr','👥 Quản lý nhân sự']);
+    items.push(['tasks','🗂 Quản lý công việc']);
+    items.push(['requests','📥 Yêu cầu công việc']);
+    if(ME.role==='truong_phong' || ME.role==='duoc_uy_quyen') items.push(['reports','📑 Báo cáo']);
+    items.push(['assistant','🤖 Trợ lý AI']);
+  }
+  items.push(['newrequest','✉️ Gửi yêu cầu']);
+  items.forEach(function(it){
+    var b = document.createElement('button');
+    b.dataset.p = it[0]; b.textContent = it[1];
+    b.onclick = function(){
+      nav.querySelectorAll('button').forEach(function(x){x.className='';});
+      b.className='active';
+      PAGE = it[0];
+      render();
+    };
+    nav.appendChild(b);
+  });
+  if(!ME.loggedIn){
+    var note = document.createElement('div');
+    note.style.cssText='padding:10px 18px;font-size:11.5px;color:#cbd5e1';
+    note.textContent = 'Bạn chưa có tài khoản nội bộ — chỉ dùng được mục Gửi yêu cầu.';
+    nav.appendChild(note);
+  }
+  nav.querySelector('button[data-p="'+PAGE+'"]') && (nav.querySelector('button[data-p="'+PAGE+'"]').className='active');
+}
+
+
+function render(){
+  var main = document.getElementById('main');
+  main.innerHTML = '<div class="state">Đang tải...</div>';
+  if(PAGE==='dashboard') renderDashboard(main);
+  if(PAGE==='hr') renderHR(main);
+  if(PAGE==='tasks') renderTasks(main);
+  if(PAGE==='requests') renderRequests(main);
+  if(PAGE==='newrequest') renderNewRequest(main);
+  if(PAGE==='reports') renderReports(main);
+  if(PAGE==='assistant') renderAssistant(main);
+}
+
+
+// ---------- Dashboard ----------
+function renderDashboard(main){
+  run('getDashboardData').then(function(d){
+    var s = d.stats;
+    var cards = [
+      ['Tổng nhân sự', s.total_users, ''],
+      ['Tổng công việc', s.total_tasks, ''],
+      ['Chưa thực hiện', s.chua_thuc_hien, ''],
+      ['Đang thực hiện', s.dang_thuc_hien, ''],
+      ['Hoàn thành', s.hoan_thanh, 'ok'],
+      ['Quá hạn', s.qua_han, 'bad'],
+      ['Công việc phát sinh', s.phat_sinh, 'warn'],
+      ['Yêu cầu chờ duyệt', s.requests_cho_duyet, 'warn']
+    ];
+    var canApprove = ME.role==='truong_phong' || ME.role==='duoc_uy_quyen';
+    var html = '<h1>Tổng quan phòng ban</h1><p class="sub">Xin chào '+esc(d.me.full_name)+' · '+esc(d.me.position||d.me.role)+'</p>';
+    html += '<div class="cards">'+cards.map(function(c,i){
+      var clickable = (i===7 && canApprove);
+      return '<div class="card '+c[2]+(clickable?'" style="cursor:pointer" data-gotorequests="1':'')+'"><span>'+c[0]+'</span><b>'+c[1]+'</b></div>';
+    }).join('')+'</div>';
+
+
+    if (canApprove && d.pendingRequestsPreview && d.pendingRequestsPreview.length) {
+      html += '<div class="panel" style="border-color:#f3c969;background:#fffdf6"><h3>🔔 Yêu cầu mới chờ duyệt ('+d.pendingRequestsPreview.length+')</h3>'+
+        '<p class="sub" style="margin:-4px 0 8px">Đây chỉ là xem nhanh — danh sách đầy đủ và nút duyệt/từ chối nằm ở mục <b>"📥 Yêu cầu công việc"</b> (menu bên trái).</p>';
+      html += '<table><thead><tr><th>Mã</th><th>Tiêu đề</th><th>Người gửi</th><th>Hạn mong muốn</th><th>Ưu tiên</th><th></th></tr></thead><tbody>';
+      html += d.pendingRequestsPreview.map(function(r){
+        return '<tr><td>'+esc(r.request_id)+'</td><td>'+esc(r.title)+'</td><td>'+esc(r.requester_name)+'</td><td>'+esc(r.desired_deadline)+'</td><td>'+esc(r.priority)+'</td>'+
+          '<td><button class="btn sm" data-gotorequests="1" data-request-id="'+esc(r.request_id)+'">Xử lý ngay</button></td></tr>';
+      }).join('')+'</tbody></table></div>';
+    }
+
+
+    html += '<div class="panel"><h3>Khối lượng công việc đang mở theo nhân viên</h3>';
+    html += d.workloadByUser.length ? ('<table><thead><tr><th>Nhân viên</th><th>Số việc đang mở</th></tr></thead><tbody>'+
+      d.workloadByUser.map(function(w){return '<tr><td>'+esc(w.full_name)+'</td><td>'+w.count+'</td></tr>';}).join('')+'</tbody></table>') : '<div class="state">Chưa có dữ liệu.</div>';
+    html += '</div>';
+
+
+    html += '<div class="panel"><h3>Công việc cần ưu tiên xử lý (quá hạn / ưu tiên cao)</h3>';
+    html += d.priorityList.length ? ('<table><thead><tr><th>Công việc</th><th>Người phụ trách</th><th>Hạn</th><th>Ưu tiên</th><th>Trạng thái</th></tr></thead><tbody>'+
+      d.priorityList.map(function(p){
+        return '<tr><td>'+esc(p.task_name)+'</td><td>'+esc(p.assigned_user_id)+'</td><td>'+esc(p.deadline)+(p.overdue?' <span class="chip bad">Quá hạn</span>':'')+'</td><td>'+esc(p.priority)+'</td><td>'+esc(p.status)+'</td></tr>';
+      }).join('')+'</tbody></table>') : '<div class="state">Không có việc cần ưu tiên.</div>';
+    html += '</div>';
+    main.innerHTML = html;
+    main.querySelectorAll('[data-gotorequests]').forEach(function(el){
+      el.onclick = function(){
+        // Nếu nút này gắn với 1 yêu cầu cụ thể (bảng xem nhanh), lưu lại mã yêu cầu để trang
+        // "Yêu cầu công việc" tự mở đúng hành động xử lý cho yêu cầu đó, thay vì chỉ hiện danh sách.
+        REQUESTS_AUTO_OPEN_ID = el.dataset.requestId || null;
+        PAGE = 'requests';
+        var nav = document.getElementById('nav');
+        nav.querySelectorAll('button').forEach(function(x){x.className='';});
+        var navBtn = nav.querySelector('button[data-p="requests"]');
+        if (navBtn) navBtn.className = 'active';
+        render();
+      };
+    });
+  }).catch(function(e){ main.innerHTML = '<div class="state">Lỗi: '+esc(e.message||e)+'</div>'; });
+}
+
+
+// ---------- Quản lý nhân sự ----------
+function renderHR(main){
+  run('getUsersList').then(function(list){
+    USERS = list;
+    var canManage = ME.role === 'truong_phong';
+    var html = '<h1>Quản lý nhân sự</h1><p class="sub">'+(canManage?'Trưởng phòng có thể thêm nhân sự và khoá/mở khoá tài khoản.':'Bạn chỉ xem được danh sách, không có quyền chỉnh sửa.')+'</p>';
+    if(canManage) html += '<div class="ctl"><button class="btn" id="addUserBtn">+ Thêm nhân sự</button></div>';
+    html += '<div class="panel"><table><thead><tr><th>Họ tên</th><th>Email</th><th>Vị trí</th><th>Vai trò</th><th>Việc đang mở</th><th>Trạng thái</th>'+(canManage?'<th></th>':'')+'</tr></thead><tbody>';
+    list.forEach(function(u){
+      html += '<tr><td>'+esc(u.full_name)+'</td><td>'+esc(u.email)+'</td><td>'+esc(u.position)+'</td><td>'+esc(u.role)+'</td><td>'+u.open_tasks+'/'+u.total_tasks+'</td><td><span class="chip '+(u.status==='active'?'ok':'bad')+'">'+(u.status==='active'?'Hoạt động':'Đã khoá')+'</span></td>';
+      if(canManage) html += '<td>'+(u.user_id===ME.user_id?'':'<button class="btn sm ghost" data-lock="'+u.user_id+'" data-status="'+(u.status==='active'?'locked':'active')+'">'+(u.status==='active'?'Khoá':'Mở khoá')+'</button>')+'</td>';
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+    main.innerHTML = html;
+
+
+    var ab = document.getElementById('addUserBtn');
+    if(ab) ab.onclick = showAddUserModal;
+    main.querySelectorAll('[data-lock]').forEach(function(b){
+      b.onclick = function(){
+        run('setUserStatus', b.dataset.lock, b.dataset.status).then(function(){ toast('Đã cập nhật trạng thái tài khoản.'); renderHR(main); }).catch(function(e){ toast(e.message||String(e)); });
+      };
+    });
+  }).catch(function(e){ main.innerHTML = '<div class="state">Lỗi: '+esc(e.message||e)+'</div>'; });
+}
+
+
+function showAddUserModal(){
+  run('getDepartmentsList').then(function(depts){
+    DEPTS = depts;
+    var deptOpts = depts.map(function(d){return '<option value="'+esc(d.department_id)+'">'+esc(d.department_name)+'</option>';}).join('');
+    openModal('<h3>Thêm nhân sự</h3>'+
+      '<div class="frow"><label>Họ tên</label><input id="f_name"></div>'+
+      '<div class="frow"><label>Email (tên đầu email sẽ là tên đăng nhập)</label><input id="f_email" type="email"></div>'+
+      '<div class="frow"><label>Số điện thoại</label><input id="f_phone"></div>'+
+      '<div class="frow"><label>Vị trí</label><input id="f_pos"></div>'+
+      '<div class="frow"><label>Phòng/nhóm</label><select id="f_dept"><option value="">—</option>'+deptOpts+'</select></div>'+
+      '<div class="frow"><label>Vai trò</label><select id="f_role"><option value="nhan_vien">Nhân viên</option><option value="duoc_uy_quyen">Được uỷ quyền</option><option value="ban_lanh_dao">Ban lãnh đạo (chỉ xem)</option><option value="truong_phong">Trưởng phòng</option><option value="nguoi_gui_yeu_cau">Người gửi yêu cầu</option></select></div>'+
+      '<div class="err" id="f_err"></div>'+
+      '<div class="ctl" style="margin-top:10px"><button class="btn" id="f_save">Lưu</button><button class="btn ghost" id="f_cancel">Huỷ</button></div>');
+    document.getElementById('f_cancel').onclick = closeModal;
+    document.getElementById('f_save').onclick = function(){
+      var form = { full_name: document.getElementById('f_name').value.trim(), email: document.getElementById('f_email').value.trim(),
+        phone: document.getElementById('f_phone').value.trim(), position: document.getElementById('f_pos').value.trim(),
+        department_id: document.getElementById('f_dept').value, role: document.getElementById('f_role').value };
+      run('addUser', form).then(function(res){ renderHR(document.getElementById('main')); if(res && res.temp_password){ showCredModal('Đã thêm nhân sự — thông tin đăng nhập', res, form.full_name); } else { toast('Đã thêm nhân sự.'); closeModal(); } })
+        .catch(function(e){ document.getElementById('f_err').textContent = e.message||String(e); });
+    };
+  });
+}
+
+
+// ---------- Quản lý công việc ----------
+var TASK_FILTER = {};
+function renderTasks(main){
+  var canCreate = ME.role==='truong_phong' || ME.role==='duoc_uy_quyen';
+  run('getTasksList', TASK_FILTER).then(function(list){
+    var html = '<h1>Quản lý công việc</h1><p class="sub">'+(canCreate?'Bạn thấy toàn bộ công việc của phòng.':'Bạn chỉ thấy công việc được giao cho mình.')+'</p>';
+    html += '<div class="ctl">';
+    html += '<input id="q" placeholder="Tìm theo tên công việc" value="'+esc(TASK_FILTER.q||'')+'">';
+    html += '<select id="fStatus"><option value="">Tất cả trạng thái</option>'+['Chưa thực hiện','Đang thực hiện','Chờ phản hồi','Hoàn thành','Tạm dừng','Đã hủy'].map(function(s){return '<option '+(TASK_FILTER.status===s?'selected':'')+'>'+s+'</option>';}).join('')+'</select>';
+    html += '<select id="fType"><option value="">Tất cả loại</option><option value="dinh_ky">Định kỳ</option><option value="phat_sinh">Phát sinh</option><option value="phoi_hop">Phối hợp</option></select>';
+    html += '<button class="btn ghost sm" id="applyFilter">Lọc</button>';
+    if(canCreate) html += '<button class="btn" id="addTaskBtn" style="margin-left:auto">+ Tạo công việc</button>';
+    html += '</div>';
+
+
+    html += '<div class="panel"><table><thead><tr><th>Mã</th><th>Tên công việc</th><th>Người phụ trách</th><th>Loại</th><th>Hạn</th><th>Ưu tiên</th><th>Trạng thái</th><th></th></tr></thead><tbody>';
+    list.forEach(function(t){
+      html += '<tr><td>'+esc(t.task_id)+'</td><td>'+esc(t.task_name)+'</td><td>'+esc(t.assigned_name)+'</td><td>'+esc(t.task_type)+'</td>'+
+        '<td>'+esc(t.deadline)+(t.overdue?' <span class="chip bad">Quá hạn</span>':'')+'</td><td>'+esc(t.priority)+'</td><td><span class="chip">'+esc(t.status)+'</span></td>'+
+        '<td><button class="btn sm ghost" data-edit="'+esc(t.task_id)+'">Cập nhật</button></td></tr>';
+    });
+    html += '</tbody></table></div>';
+    main.innerHTML = html;
+
+
+    document.getElementById('applyFilter').onclick = function(){
+      TASK_FILTER = { q: document.getElementById('q').value.trim(), status: document.getElementById('fStatus').value, task_type: document.getElementById('fType').value };
+      renderTasks(main);
+    };
+    var ab = document.getElementById('addTaskBtn'); if(ab) ab.onclick = showAddTaskModal;
+    main.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick = function(){ showUpdateTaskModal(b.dataset.edit, list); }; });
+  }).catch(function(e){ main.innerHTML = '<div class="state">Lỗi: '+esc(e.message||e)+'</div>'; });
+}
+
+
+function showAddTaskModal(){
+  run('getUsersList').then(function(users){
+    var opts = users.filter(function(u){return u.status==='active';}).map(function(u){return '<option value="'+esc(u.user_id)+'">'+esc(u.full_name)+' — '+esc(u.position)+'</option>';}).join('');
+    openModal('<h3>Tạo công việc</h3>'+
+      '<div class="frow"><label>Tên công việc</label><input id="t_name"></div>'+
+      '<div class="frow"><label>Mô tả</label><textarea id="t_desc" rows="2"></textarea></div>'+
+      '<div class="frow"><label>Người phụ trách chính</label><select id="t_assignee">'+opts+'</select></div>'+
+      '<div class="frow"><label>Loại công việc</label><select id="t_type"><option value="phat_sinh">Phát sinh</option><option value="dinh_ky">Định kỳ</option><option value="phoi_hop">Phối hợp</option></select></div>'+
+      '<div class="frow"><label>Hạn hoàn thành</label><input id="t_deadline" type="date"></div>'+
+      '<div class="frow"><label>Mức ưu tiên</label><select id="t_priority"><option>Bình thường</option><option>Thấp</option><option>Cao</option><option>Khẩn cấp</option></select></div>'+
+      '<div class="err" id="t_err"></div>'+
+      '<div class="ctl" style="margin-top:10px"><button class="btn" id="t_save">Tạo</button><button class="btn ghost" id="t_cancel">Huỷ</button></div>');
+    document.getElementById('t_cancel').onclick = closeModal;
+    document.getElementById('t_save').onclick = function(){
+      var form = { task_name: document.getElementById('t_name').value.trim(), description: document.getElementById('t_desc').value.trim(),
+        assigned_user_id: document.getElementById('t_assignee').value, task_type: document.getElementById('t_type').value,
+        deadline: document.getElementById('t_deadline').value, priority: document.getElementById('t_priority').value };
+      run('addTask', form).then(function(){ toast('Đã tạo công việc.'); closeModal(); renderTasks(document.getElementById('main')); })
+        .catch(function(e){ document.getElementById('t_err').textContent = e.message||String(e); });
+    };
+  });
+}
+
+
+function showUpdateTaskModal(taskId, list){
+  var t = list.filter(function(x){return x.task_id===taskId;})[0];
+  var statuses = ['Chưa thực hiện','Đang thực hiện','Chờ phản hồi','Hoàn thành','Tạm dừng','Đã hủy'];
+  openModal('<h3>Cập nhật: '+esc(t.task_name)+'</h3>'+
+    '<div class="frow"><label>Trạng thái mới</label><select id="u_status">'+statuses.map(function(s){return '<option '+(s===t.status?'selected':'')+'>'+s+'</option>';}).join('')+'</select></div>'+
+    '<div class="frow"><label>Ghi chú / vướng mắc / bước tiếp theo</label><textarea id="u_note" rows="2"></textarea></div>'+
+    '<div class="frow" id="u_result_row" style="display:none"><label>Link file/ảnh kết quả <span class="opt">(không bắt buộc)</span></label>'+
+      '<input id="u_result_link" placeholder="Dán link Google Drive, ảnh, v.v. — sẽ hiện ngay trong mục Tiến trình của yêu cầu liên quan"></div>'+
+    '<div class="err" id="u_err"></div>'+
+    '<div class="ctl" style="margin-top:10px"><button class="btn" id="u_save">Lưu</button><button class="btn ghost" id="u_cancel">Huỷ</button></div>'+
+    '<div id="u_hist" style="margin-top:14px;font-size:12.5px;color:#6b7280"></div>');
+  document.getElementById('u_cancel').onclick = closeModal;
+  var uStatusEl = document.getElementById('u_status');
+  var uResultRow = document.getElementById('u_result_row');
+  function toggleResultRow(){ uResultRow.style.display = (uStatusEl.value==='Hoàn thành') ? '' : 'none'; }
+  uStatusEl.addEventListener('change', toggleResultRow);
+  toggleResultRow();
+  document.getElementById('u_save').onclick = function(){
+    var resultLink = document.getElementById('u_result_link').value.trim();
+    run('updateTaskStatus', taskId, uStatusEl.value, document.getElementById('u_note').value.trim(), resultLink)
+      .then(function(){ toast('Đã cập nhật.'); closeModal(); renderTasks(document.getElementById('main')); })
+      .catch(function(e){ document.getElementById('u_err').textContent = e.message||String(e); });
+  };
+  run('getTaskHistory', taskId).then(function(hist){
+    document.getElementById('u_hist').innerHTML = '<b>Lịch sử:</b><br>' + (hist.length ? hist.map(function(h){return esc(h.changed_at)+' — '+esc(h.old_value)+' → '+esc(h.new_value)+(h.note?(' ('+esc(h.note)+')'):'');}).join('<br>') : 'Chưa có.');
+  });
+}
+
+
+// ---------- Gửi yêu cầu (công khai) ----------
+var REQ_FILES = []; // {id, name, status:'uploading'|'done'|'error', url, msg}
+
+
+function renderNewRequest(main){
+  REQ_FILES = [];
+  var html = '<div class="req-wrap">';
+  html += '<div class="req-hero"><h1>Gửi yêu cầu công việc</h1><p>Dành cho cá nhân hoặc phòng ban khác gửi yêu cầu tới phòng. Điền thông tin bên dưới, hệ thống sẽ cấp mã yêu cầu để theo dõi tiến độ.</p></div>';
+  html += '<div class="req-card">';
+
+
+  html += '<div class="req-section-label">Thông tin người gửi</div>';
+  html += '<div class="req-grid">';
+  html += '<div class="rfield"><label>Họ tên người gửi *</label><input id="r_name" placeholder="Nguyễn Văn A"></div>';
+  html += '<div class="rfield"><label>Email <span class="opt">(không bắt buộc)</span></label><input id="r_email" type="email" placeholder="để nhận email cập nhật kết quả"></div>';
+  html += '<div class="rfield full"><label>Phòng ban</label><input id="r_dept" placeholder="Phòng/bộ phận của bạn"></div>';
+  html += '</div>';
+
+
+  html += '<div class="req-section-label">Nội dung yêu cầu</div>';
+  html += '<div class="req-grid">';
+  html += '<div class="rfield full"><label>Tiêu đề yêu cầu *</label><input id="r_title" placeholder="Tóm tắt ngắn gọn yêu cầu"></div>';
+  html += '<div class="rfield full"><label>Nội dung chi tiết *</label><textarea id="r_desc" rows="3" placeholder="Mô tả cụ thể công việc cần hỗ trợ"></textarea></div>';
+  html += '<div class="rfield"><label>Thời hạn mong muốn *</label><input id="r_deadline" type="date"></div>';
+  html += '<div class="rfield"><label>Mức độ ưu tiên</label><select id="r_priority"><option>Bình thường</option><option>Thấp</option><option>Cao</option><option>Khẩn cấp</option></select></div>';
+  html += '</div>';
+
+
+  html += '<div class="req-section-label">Tài liệu đính kèm <span class="opt" style="text-transform:none;font-weight:400;letter-spacing:0;color:var(--mut)">(không bắt buộc)</span></div>';
+  html += '<div class="dropzone" id="r_dropzone">'+
+    '<div class="dz-icon">📎</div>'+
+    '<div class="dz-title">Kéo thả file vào đây, hoặc bấm để chọn</div>'+
+    '<div class="dz-sub">Không giới hạn loại file (ảnh, PDF, Word, Excel...) — có thể chọn nhiều file cùng lúc, tối đa 15MB/file</div>'+
+    '<input type="file" id="r_file" multiple style="display:none">'+
+  '</div>';
+  html += '<div class="file-chips" id="r_file_chips"></div>';
+  html += '<div class="or-sep">HOẶC DÁN LINK CÓ SẴN</div>';
+  html += '<div class="rfield"><input id="r_attach" placeholder="Dán link tài liệu đã có sẵn (Google Drive, link ảnh, v.v.) — có thể dán nhiều link, cách nhau bằng dấu phẩy"></div>';
+
+
+  html += '<div class="err" id="r_err"></div>';
+  html += '<div class="req-submit"><button class="btn" id="r_save">Gửi yêu cầu</button></div>';
+  html += '</div>'; // .req-card
+  html += '</div>'; // .req-wrap
+  if(ME.loggedIn) html += renderMyRequestsBlock();
+  main.innerHTML = html;
+  if(ME.loggedIn) loadMyRequests();
+
+
+  var dz = document.getElementById('r_dropzone');
+  var fileInput = document.getElementById('r_file');
+  dz.onclick = function(){ fileInput.click(); };
+  dz.ondragover = function(e){ e.preventDefault(); dz.className='dropzone drag'; };
+  dz.ondragleave = function(){ dz.className='dropzone'; };
+  dz.ondrop = function(e){
+    e.preventDefault(); dz.className='dropzone';
+    handleFiles(e.dataTransfer.files);
+  };
+  fileInput.onchange = function(){ handleFiles(fileInput.files); fileInput.value=''; };
+
+
+  function handleFiles(fileList){
+    Array.prototype.forEach.call(fileList, function(f){
+      var entry = { id: 'f'+Date.now()+Math.random().toString(36).slice(2), name: f.name, status:'uploading', url:'', msg:'Đang tải lên...' };
+      REQ_FILES.push(entry);
+      renderChips();
+      if(f.size > 15*1024*1024){
+        entry.status='error'; entry.msg='Quá 15MB — vui lòng dán link thay thế';
+        renderChips();
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function(){
+        var base64 = String(reader.result).split(',')[1];
+        run('uploadAttachment', f.name, f.type, base64).then(function(res){
+          entry.status='done'; entry.url=res.url; entry.msg='Đã tải lên';
+          renderChips();
+        }).catch(function(e){
+          entry.status='error'; entry.msg='Lỗi: '+(e.message||e);
+          renderChips();
+        });
+      };
+      reader.onerror = function(){ entry.status='error'; entry.msg='Không đọc được file'; renderChips(); };
+      reader.readAsDataURL(f);
+    });
+  }
+
+
+  function renderChips(){
+    var box = document.getElementById('r_file_chips'); if(!box) return;
+    box.innerHTML = REQ_FILES.map(function(e){
+      return '<span class="file-chip'+(e.status==='error'?' err':'')+'" data-fid="'+e.id+'">'+
+        '<span class="fc-name" title="'+esc(e.name)+'">'+esc(e.name)+'</span>'+
+        '<span class="fc-status">'+(e.status==='uploading'?'⏳':e.status==='done'?'✓':'⚠')+' '+esc(e.msg)+'</span>'+
+        '<button type="button" class="fc-remove" data-remove="'+e.id+'">×</button>'+
+      '</span>';
+    }).join('');
+    box.querySelectorAll('[data-remove]').forEach(function(btn){
+      btn.onclick = function(){
+        REQ_FILES = REQ_FILES.filter(function(e){ return e.id !== btn.getAttribute('data-remove'); });
+        renderChips();
+      };
+    });
+  }
+
+
+  document.getElementById('r_save').onclick = function(){
+    var saveBtn = document.getElementById('r_save');
+    if(REQ_FILES.some(function(e){return e.status==='uploading';})){
+      document.getElementById('r_err').textContent = 'Vui lòng đợi tải file xong trước khi gửi.';
+      return;
+    }
+    var fileLinks = REQ_FILES.filter(function(e){return e.status==='done';}).map(function(e){return e.url;});
+    var pastedLinks = document.getElementById('r_attach').value.split(',').map(function(s){return s.trim();}).filter(Boolean);
+    var allLinks = fileLinks.concat(pastedLinks);
+    var form = {
+      requester_name: document.getElementById('r_name').value.trim(),
+      requester_email: document.getElementById('r_email').value.trim(),
+      requester_department: document.getElementById('r_dept').value.trim(),
+      title: document.getElementById('r_title').value.trim(),
+      description: document.getElementById('r_desc').value.trim(),
+      desired_deadline: document.getElementById('r_deadline').value,
+      priority: document.getElementById('r_priority').value,
+      attachment_link: allLinks.join('\n')
+    };
+    document.getElementById('r_err').textContent = '';
+    saveBtn.setAttribute('disabled','disabled'); saveBtn.textContent='Đang gửi...';
+    run('submitRequest', form).then(function(res){
+      toast(res.duplicate ? ('Yêu cầu này vừa được gửi rồi — mã '+res.request_id) : ('Đã gửi yêu cầu, mã của bạn: '+res.request_id));
+      renderNewRequest(main);
+    }).catch(function(e){
+      document.getElementById('r_err').textContent = e.message||String(e);
+      saveBtn.removeAttribute('disabled'); saveBtn.textContent='Gửi yêu cầu';
+    });
+  };
+}
+
+
+function renderMyRequestsBlock(){
+  return '<div class="panel"><h3>Yêu cầu tôi đã gửi</h3><div id="myReqBox" class="state">Đang tải...</div></div>';
+}
+function loadMyRequests(){
+  run('getMyRequests').then(function(list){
+    var box = document.getElementById('myReqBox'); if(!box) return;
+    box.outerHTML = list.length ? ('<table><thead><tr><th>Mã</th><th>Tiêu đề</th><th>Trạng thái</th><th>Ghi chú</th></tr></thead><tbody>'+
+      list.map(function(r){return '<tr><td>'+esc(r.request_id)+'</td><td>'+esc(r.title)+'</td><td><span class="chip">'+esc(r.status)+'</span></td><td>'+esc(r.decision_note)+'</td></tr>';}).join('')+'</tbody></table>')
+      : '<div class="state">Chưa gửi yêu cầu nào.</div>';
+  });
+}
+
+
+// ---------- Yêu cầu công việc (duyệt + giao việc) ----------
+function renderRequests(main){
+  var canApprove = ME.role==='truong_phong' || ME.role==='duoc_uy_quyen';
+  run('getRequestsList').then(function(list){
+    list = list || [];
+    var html = '<h1>Yêu cầu công việc</h1><p class="sub">'+(canApprove?'Duyệt hoặc từ chối yêu cầu; khi duyệt sẽ tạo công việc và giao luôn.':'Danh sách yêu cầu bạn đã gửi.')+'</p>';
+    html += '<div class="panel"><table><thead><tr><th>Mã</th><th>Tiêu đề</th><th>Người gửi</th><th>Hạn mong muốn</th><th>Ưu tiên</th><th>Trạng thái</th>'+(canApprove?'<th></th>':'')+'</tr></thead><tbody>';
+    list.forEach(function(r){
+      html += '<tr><td>'+esc(r.request_id)+'</td><td>'+esc(r.title)+'</td><td>'+esc(r.requester_name)+'<div style="color:#9ca3af;font-size:11px">'+esc(r.requester_email)+'</div></td><td>'+esc(r.desired_deadline)+'</td><td>'+esc(r.priority)+'</td><td><span class="chip">'+esc(r.status)+'</span></td>';
+      if(canApprove) html += '<td>'+(['Mới tiếp nhận','Chờ phê duyệt','Yêu cầu bổ sung'].indexOf(r.status)>=0 ? '<button class="btn sm" data-approve="'+esc(r.request_id)+'">Duyệt & giao</button> <button class="btn sm ghost" data-reject="'+esc(r.request_id)+'">Từ chối</button>' : '')+'</td>';
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+    main.innerHTML = html;
+    main.querySelectorAll('[data-approve]').forEach(function(b){ b.onclick = function(){ showApproveModal(b.dataset.approve, list); }; });
+    main.querySelectorAll('[data-reject]').forEach(function(b){ b.onclick = function(){ showRejectModal(b.dataset.reject); }; });
+  }).catch(function(e){ main.innerHTML = '<div class="state">Lỗi: '+esc(e.message||e)+'</div>'; });
+}
+
+
+function showRejectModal(reqId){
+  openModal('<h3>Từ chối yêu cầu '+esc(reqId)+'</h3>'+
+    '<div class="frow"><label>Lý do</label><textarea id="rj_note" rows="2"></textarea></div>'+
+    '<div class="err" id="rj_err"></div>'+
+    '<div class="ctl" style="margin-top:10px"><button class="btn" id="rj_save">Từ chối</button><button class="btn ghost" id="rj_cancel">Huỷ</button></div>');
+  document.getElementById('rj_cancel').onclick = closeModal;
+  document.getElementById('rj_save').onclick = function(){
+    run('decideRequest', reqId, 'Đã từ chối', document.getElementById('rj_note').value.trim(), null)
+      .then(function(){ toast('Đã từ chối yêu cầu.'); closeModal(); renderRequests(document.getElementById('main')); })
+      .catch(function(e){ document.getElementById('rj_err').textContent = e.message||String(e); });
+  };
+}
+
+
+function showApproveModal(reqId, list){
+  var r = list.filter(function(x){return x.request_id===reqId;})[0];
+  run('getUsersList').then(function(users){
+    var opts = users.filter(function(u){return u.status==='active';}).map(function(u){return '<option value="'+esc(u.user_id)+'">'+esc(u.full_name)+' — '+esc(u.position)+'</option>';}).join('');
+    openModal('<h3>Duyệt & giao: '+esc(r.title)+'</h3>'+
+      '<div class="frow"><label>Người phụ trách chính</label><select id="ap_assignee">'+opts+'</select></div>'+
+      '<div class="frow"><label>Hạn hoàn thành (hạn phòng MKT cam kết)</label><input id="ap_deadline" type="date" value="'+esc(r.desired_deadline)+'">'+
+        '<div class="sub" style="margin-top:4px">Hạn mong muốn của người gửi: <b>'+(esc(r.desired_deadline)||'—')+'</b> <span id="ap_deadline_cmp"></span></div></div>'+
+      '<div class="frow"><label>Mức ưu tiên</label><select id="ap_priority"><option>Bình thường</option><option>Thấp</option><option>Cao</option><option>Khẩn cấp</option></select></div>'+
+      '<div class="frow"><label>Ghi chú phê duyệt (tuỳ chọn)</label><textarea id="ap_note" rows="2"></textarea></div>'+
+      '<div class="err" id="ap_err"></div>'+
+      '<div class="ctl" style="margin-top:10px"><button class="btn" id="ap_save">Duyệt & tạo việc</button><button class="btn ghost" id="ap_cancel">Huỷ</button></div>');
+    document.getElementById('ap_priority').value = r.priority || 'Bình thường';
+    document.getElementById('ap_cancel').onclick = closeModal;
+    var apDeadlineEl = document.getElementById('ap_deadline');
+    var cmpEl = document.getElementById('ap_deadline_cmp');
+    function updateDeadlineCmp(){
+      if(!cmpEl) return;
+      if(!r.desired_deadline || !apDeadlineEl.value){ cmpEl.innerHTML=''; return; }
+      if(apDeadlineEl.value > r.desired_deadline) cmpEl.innerHTML = '<span class="chip bad">⚠ Trễ hơn hạn mong muốn</span>';
+      else if(apDeadlineEl.value < r.desired_deadline) cmpEl.innerHTML = '<span class="chip ok">Sớm hơn hạn mong muốn</span>';
+      else cmpEl.innerHTML = '<span class="chip ok">Đúng hạn mong muốn</span>';
+    }
+    apDeadlineEl.addEventListener('input', updateDeadlineCmp);
+    updateDeadlineCmp();
+    document.getElementById('ap_save').onclick = function(){
+      var assignForm = { assigned_user_id: document.getElementById('ap_assignee').value, deadline: document.getElementById('ap_deadline').value, priority: document.getElementById('ap_priority').value };
+      run('decideRequest', reqId, 'Đã phê duyệt', document.getElementById('ap_note').value.trim(), assignForm)
+        .then(function(){ toast('Đã duyệt và giao việc.'); closeModal(); renderRequests(document.getElementById('main')); })
+        .catch(function(e){ document.getElementById('ap_err').textContent = e.message||String(e); });
+    };
+  });
+}
+
+
+// ---------- Trợ lý AI (chỉ đọc, luôn lấy dữ liệu mới nhất) ----------
+var CHAT_LOG = [];
+function renderAssistant(main){
+  var html = '<h1>Trợ lý AI</h1><p class="sub">Hỏi về công việc/yêu cầu trong phạm vi bạn được xem. Trợ lý chỉ dùng dữ liệu thật lấy ngay lúc bạn hỏi, không tự sửa dữ liệu.</p>';
+  html += '<div class="panel"><div id="chatLog" style="display:flex;flex-direction:column;gap:12px;max-height:50vh;overflow:auto;margin-bottom:12px">'+renderChatLog()+'</div>';
+  html += '<div class="ctl"><input id="chatQ" style="flex:1" placeholder="Ví dụ: Công việc nào đang quá hạn?"><button class="btn" id="chatSend">Gửi</button></div>';
+  html += '<div class="err" id="chatErr"></div></div>';
+  main.innerHTML = html;
+  document.getElementById('chatSend').onclick = sendChat;
+  document.getElementById('chatQ').onkeydown = function(e){ if(e.key==='Enter') sendChat(); };
+}
+function renderChatLog(){
+  if(!CHAT_LOG.length) return '<div class="state">Chưa có câu hỏi nào.</div>';
+  return CHAT_LOG.map(function(m){
+    return '<div><b>Bạn hỏi:</b> '+esc(m.q)+'</div><div style="white-space:pre-wrap;background:#f4f6f9;border-radius:8px;padding:10px">'+esc(m.a)+'</div>';
+  }).join('');
+}
+function sendChat(){
+  var inp = document.getElementById('chatQ');
+  var q = inp.value.trim(); if(!q) return;
+  document.getElementById('chatErr').textContent='';
+  inp.disabled = true; document.getElementById('chatSend').disabled = true;
+  run('askAssistant', q).then(function(res){
+    CHAT_LOG.push({q: q, a: res.answer});
+    inp.value=''; inp.disabled=false; document.getElementById('chatSend').disabled=false;
+    document.getElementById('chatLog').innerHTML = renderChatLog();
+    inp.focus();
+  }).catch(function(e){
+    inp.disabled=false; document.getElementById('chatSend').disabled=false;
+    document.getElementById('chatErr').textContent = e.message||String(e);
+  });
+}
+
+
+// ---------- Báo cáo ----------
+var LAST_REPORT = null;
+function renderReports(main){
+  var html = '<h1>Báo cáo</h1><p class="sub">Số liệu luôn tính trực tiếp từ dữ liệu hiện có khi bạn bấm Tạo báo cáo.</p>';
+  html += '<div class="panel"><div class="ctl">';
+  html += '<select id="rp_type">'+
+    '<option value="ngay">Theo ngày</option><option value="tuan">Theo tuần</option><option value="thang">Theo tháng</option>'+
+    '<option value="toan_phong">Toàn phòng (theo tháng)</option><option value="phat_sinh">Việc phát sinh (theo tháng)</option>'+
+    '<option value="nhan_vien">Theo nhân viên (theo tháng)</option></select>';
+  html += '<span id="rp_params"></span>';
+  html += '<label class="rowl" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="rp_ai" checked>Có nhận định AI</label>';
+  html += '<button class="btn" id="rp_gen">Tạo báo cáo</button>';
+  html += '</div><div id="rp_result"></div></div>';
+  html += '<div class="panel"><h3>Lịch sử báo cáo</h3><div id="rp_hist" class="state">Đang tải...</div></div>';
+  main.innerHTML = html;
+
+
+  function renderParams(){
+    var t = document.getElementById('rp_type').value;
+    var box = document.getElementById('rp_params');
+    if(t==='ngay') box.innerHTML = '<input type="date" id="rp_date">';
+    else if(t==='tuan') box.innerHTML = '<input type="date" id="rp_week">';
+    else box.innerHTML = '<input type="month" id="rp_month">' + (t==='nhan_vien' ? '<select id="rp_user"></select>' : '');
+    if(t==='nhan_vien'){
+      run('getUsersList').then(function(users){
+        var sel = document.getElementById('rp_user'); if(!sel) return;
+        sel.innerHTML = users.map(function(u){return '<option value="'+esc(u.user_id)+'">'+esc(u.full_name)+'</option>';}).join('');
+      });
+    }
+  }
+  document.getElementById('rp_type').onchange = renderParams;
+  renderParams();
+
+
+  document.getElementById('rp_gen').onclick = function(){
+    var t = document.getElementById('rp_type').value;
+    var form = { type: t, want_narrative: document.getElementById('rp_ai').checked };
+    if(t==='ngay') form.date = document.getElementById('rp_date').value;
+    if(t==='tuan') form.week_start = document.getElementById('rp_week').value;
+    if(t==='thang'||t==='toan_phong'||t==='phat_sinh'||t==='nhan_vien') form.month = document.getElementById('rp_month').value;
+    if(t==='nhan_vien') form.user_id = document.getElementById('rp_user').value;
+    document.getElementById('rp_result').innerHTML = '<div class="state">Đang tạo báo cáo...</div>';
+    run('generateReport', form).then(function(res){
+      LAST_REPORT = res;
+      renderReportResult(res);
+      loadReportHistory();
+    }).catch(function(e){ document.getElementById('rp_result').innerHTML = '<div class="err">'+esc(e.message||e)+'</div>'; });
+  };
+  loadReportHistory();
+}
+
+
+function renderReportResult(res){
+  var s = res.stats;
+  var html = '<div style="margin-top:14px"><h3>Kết quả: '+esc(s.ky_bao_cao)+'</h3>';
+  html += '<div class="cards" style="margin-bottom:10px">'+
+    ['Tổng việc: '+s.tong_so_cong_viec,'Hoàn thành: '+s.hoan_thanh,'Tỷ lệ HT: '+s.ty_le_hoan_thanh+'%','Quá hạn: '+s.qua_han,
+     'Định kỳ: '+s.dinh_ky,'Phát sinh: '+s.phat_sinh,'Phối hợp: '+s.phoi_hop].map(function(c){return '<div class="card"><span>'+esc(c.split(':')[0])+'</span><b>'+esc(c.split(':')[1])+'</b></div>';}).join('')+'</div>';
+  html += '<table><thead><tr><th>Nhân viên</th><th>Tổng</th><th>Hoàn thành</th><th>Quá hạn</th></tr></thead><tbody>'+
+    s.theo_nhan_vien.map(function(u){return '<tr><td>'+esc(u.full_name)+'</td><td>'+u.tong+'</td><td>'+u.hoan_thanh+'</td><td>'+u.qua_han+'</td></tr>';}).join('')+'</tbody></table>';
+  if(res.narrative) html += '<div style="white-space:pre-wrap;background:#f4f6f9;border-radius:8px;padding:12px;margin-top:10px"><b>Nhận định AI (tham khảo, không phải số liệu gốc):</b>\n'+esc(res.narrative)+'</div>';
+  html += '<div class="ctl" style="margin-top:10px">'+
+    '<button class="btn sm ghost" id="rp_xlsx">Xuất Excel</button>'+
+    '<button class="btn sm ghost" id="rp_pdf">Xuất PDF</button>'+
+    '<input id="rp_mailto" placeholder="Email nhận (để trống = gửi cho bạn)" style="min-width:220px">'+
+    '<button class="btn sm ghost" id="rp_mail">Gửi email</button></div>'+
+    '<div class="err" id="rp_exp_err"></div></div>';
+  document.getElementById('rp_result').innerHTML = html;
+  document.getElementById('rp_xlsx').onclick = function(){ doExport('xlsx'); };
+  document.getElementById('rp_pdf').onclick = function(){ doExport('pdf'); };
+  document.getElementById('rp_mail').onclick = function(){
+    run('emailReportDirect', res.report_id, s, 'pdf', document.getElementById('rp_mailto').value.trim())
+      .then(function(){ toast('Đã gửi email báo cáo.'); }).catch(function(e){ document.getElementById('rp_exp_err').textContent = e.message||String(e); });
+  };
+  function doExport(format){
+    run('exportReportDirect', res.report_id, s, format).then(function(r){ toast('Đã xuất file.'); loadReportHistory(); })
+      .catch(function(e){ document.getElementById('rp_exp_err').textContent = e.message||String(e); });
+  }
+}
+
+
+function loadReportHistory(){
+  run('getReportsHistory').then(function(list){
+    var box = document.getElementById('rp_hist'); if(!box) return;
+    box.outerHTML = list.length ? ('<table><thead><tr><th>Mã</th><th>Loại</th><th>Kỳ</th><th>Thời điểm tạo</th><th>Tóm tắt</th><th>File</th></tr></thead><tbody>'+
+      list.map(function(r){return '<tr><td>'+esc(r.report_id)+'</td><td>'+esc(r.report_type)+'</td><td>'+esc(r.period)+'</td><td>'+esc(r.generated_at)+'</td><td>'+esc(r.content_summary)+'</td><td>'+(r.file_link?('<a href="'+esc(r.file_link)+'" target="_blank">Mở file</a>'):'—')+'</td></tr>';}).join('')+'</tbody></table>')
+      : '<div class="state">Chưa có báo cáo nào.</div>';
+  }).catch(function(e){ var box=document.getElementById('rp_hist'); if(box) box.innerHTML = '<div class="err">'+esc(e.message||e)+'</div>'; });
+}
+
+
+boot();
+</script>
+<?!= include('BoSungUI'); ?>
+</body>
+</html>
